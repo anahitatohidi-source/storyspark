@@ -1,839 +1,238 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>StorySpark ✨ Bedtime Stories for Little Dreamers</title>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --plum:       #7C3AED;
-    --plum-light: #A78BFA;
-    --plum-pale:  #EDE9FE;
-    --sky:        #38BDF8;
-    --sky-pale:   #E0F2FE;
-    --sun:        #FBBF24;
-    --sun-light:  #FDE68A;
-    --blush:      #FB7185;
-    --mint:       #34D399;
-    --cream:      #FFFBF0;
-    --ink:        #1E1245;
-    --mist:       #F5F3FF;
-    --card-shadow: 0 8px 40px rgba(124,58,237,0.13);
-    --lift-shadow: 0 20px 60px rgba(124,58,237,0.22);
-  }
-
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  body {
-    font-family: 'Nunito', sans-serif;
-    background: var(--cream);
-    color: var(--ink);
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
-
-  /* ── Stars background ── */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 80% 50% at 10% -10%, #c4b5fd44 0%, transparent 60%),
-      radial-gradient(ellipse 60% 40% at 90% 110%, #bae6fd44 0%, transparent 60%),
-      radial-gradient(ellipse 40% 30% at 50% 50%, #fde68a22 0%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  /* ── Floating stars ── */
-  .stars {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-  .star {
-    position: absolute;
-    border-radius: 50%;
-    background: var(--sun);
-    opacity: 0;
-    animation: twinkle var(--dur) ease-in-out infinite var(--delay);
-  }
-  @keyframes twinkle {
-    0%,100% { opacity: 0; transform: scale(0.6); }
-    50%      { opacity: 0.7; transform: scale(1); }
-  }
-
-  /* ── Layout ── */
-  .wrapper {
-    position: relative;
-    z-index: 1;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 24px 60px;
-  }
-
-  /* ── Header ── */
-  header {
-    text-align: center;
-    padding: 52px 0 36px;
-    animation: fadeDown 0.7s ease both;
-  }
-  .logo-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    background: linear-gradient(135deg, var(--plum), #5B21B6);
-    color: #fff;
-    border-radius: 999px;
-    padding: 8px 20px 8px 14px;
-    font-family: 'Baloo 2', cursive;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    box-shadow: 0 4px 20px rgba(124,58,237,0.35);
-  }
-  .logo-badge .dot {
-    width: 8px; height: 8px;
-    background: var(--sun);
-    border-radius: 50%;
-    animation: pulse 1.6s ease infinite;
-  }
-  @keyframes pulse {
-    0%,100% { transform: scale(1); opacity: 1; }
-    50%      { transform: scale(1.5); opacity: 0.6; }
-  }
-  h1 {
-    font-family: 'Baloo 2', cursive;
-    font-size: clamp(2.4rem, 5vw, 3.8rem);
-    font-weight: 800;
-    line-height: 1.1;
-    background: linear-gradient(135deg, var(--plum) 0%, var(--sky) 60%, var(--blush) 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-  .tagline {
-    margin-top: 10px;
-    font-size: 1.1rem;
-    color: #6B7280;
-    font-weight: 600;
-  }
-
-  /* ── Main grid ── */
-  .main-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.45fr;
-    gap: 28px;
-    align-items: start;
-    animation: fadeUp 0.7s 0.2s ease both;
-  }
-  @media (max-width: 740px) {
-    .main-grid { grid-template-columns: 1fr; }
-  }
-
-  /* ── Card shell ── */
-  .card {
-    background: #fff;
-    border-radius: 24px;
-    box-shadow: var(--card-shadow);
-    padding: 32px;
-    border: 1.5px solid rgba(167,139,250,0.18);
-    transition: box-shadow 0.3s;
-  }
-  .card:hover { box-shadow: var(--lift-shadow); }
-
-  /* ── Form card ── */
-  .form-card .card-title {
-    font-family: 'Baloo 2', cursive;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--plum);
-    margin-bottom: 24px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .card-title .icon {
-    font-size: 1.4rem;
-  }
-
-  /* ── Fields ── */
-  .field { margin-bottom: 20px; }
-  label {
-    display: block;
-    font-size: 0.82rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    color: var(--plum);
-    margin-bottom: 6px;
-  }
-  input, select, textarea {
-    width: 100%;
-    padding: 13px 16px;
-    border-radius: 14px;
-    border: 2px solid #E5E7EB;
-    font-family: 'Nunito', sans-serif;
-    font-size: 0.97rem;
-    font-weight: 600;
-    color: var(--ink);
-    background: var(--mist);
-    outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-    appearance: none;
-  }
-  input::placeholder, textarea::placeholder { color: #C4B5FD; font-weight: 400; }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--plum-light);
-    background: #fff;
-    box-shadow: 0 0 0 4px rgba(167,139,250,0.18);
-  }
-
-  /* age selector */
-  .age-group {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .age-btn {
-    flex: 1;
-    min-width: 52px;
-    padding: 10px 6px;
-    border-radius: 12px;
-    border: 2px solid #E5E7EB;
-    background: var(--mist);
-    font-family: 'Baloo 2', cursive;
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: #6B7280;
-    cursor: pointer;
-    text-align: center;
-    transition: all 0.18s;
-  }
-  .age-btn:hover { border-color: var(--plum-light); color: var(--plum); background: var(--plum-pale); }
-  .age-btn.active {
-    background: linear-gradient(135deg, var(--plum), #5B21B6);
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 4px 12px rgba(124,58,237,0.3);
-    transform: translateY(-2px);
-  }
-
-  /* obsession chips */
-  .chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-  }
-  .chip {
-    padding: 6px 14px;
-    border-radius: 999px;
-    border: 2px solid #E5E7EB;
-    background: var(--mist);
-    font-size: 0.83rem;
-    font-weight: 700;
-    color: #6B7280;
-    cursor: pointer;
-    transition: all 0.18s;
-  }
-  .chip:hover { border-color: var(--sky); color: #0369A1; background: var(--sky-pale); }
-  .chip.active {
-    background: linear-gradient(135deg, var(--sky), #0284C7);
-    border-color: transparent;
-    color: #fff;
-    box-shadow: 0 3px 10px rgba(56,189,248,0.35);
-    transform: translateY(-1px);
-  }
-
-  /* ── Generate button ── */
-  .btn-generate {
-    width: 100%;
-    margin-top: 6px;
-    padding: 16px 24px;
-    border-radius: 16px;
-    border: none;
-    background: linear-gradient(135deg, var(--sun) 0%, #F59E0B 100%);
-    color: var(--ink);
-    font-family: 'Baloo 2', cursive;
-    font-size: 1.15rem;
-    font-weight: 800;
-    cursor: pointer;
-    letter-spacing: 0.01em;
-    box-shadow: 0 6px 24px rgba(251,191,36,0.45);
-    transition: transform 0.18s, box-shadow 0.18s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-  }
-  .btn-generate:hover {
-    transform: translateY(-3px) scale(1.01);
-    box-shadow: 0 12px 36px rgba(251,191,36,0.55);
-  }
-  .btn-generate:active { transform: translateY(0) scale(0.98); }
-  .btn-generate .sparkle { font-size: 1.3rem; animation: spin 2s linear infinite; }
-  @keyframes spin {
-    0%   { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-  }
-  .btn-generate.loading { opacity: 0.85; cursor: wait; }
-
-  /* ── Story card ── */
-  .story-card {
-    position: relative;
-    min-height: 560px;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* decorative corner stars */
-  .story-card::before, .story-card::after {
-    content: '✦';
-    position: absolute;
-    font-size: 1.2rem;
-    color: var(--sun-light);
-    pointer-events: none;
-  }
-  .story-card::before { top: 18px; right: 22px; }
-  .story-card::after  { bottom: 18px; left: 22px; animation: twinkle 3s 1s ease infinite; opacity: 0.7; }
-
-  .story-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 24px;
-    padding-bottom: 18px;
-    border-bottom: 2px dashed #EDE9FE;
-  }
-  .story-header .icon { font-size: 1.5rem; }
-  .story-header h2 {
-    font-family: 'Baloo 2', cursive;
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: var(--plum);
-    flex: 1;
-  }
-  .story-badge {
-    background: var(--plum-pale);
-    color: var(--plum);
-    font-size: 0.72rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.07em;
-    padding: 4px 10px;
-    border-radius: 999px;
-  }
-
-  /* ── Welcome state ── */
-  .welcome-state {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 20px;
-    gap: 16px;
-  }
-  .welcome-moon {
-    font-size: 5rem;
-    animation: float 4s ease-in-out infinite;
-  }
-  @keyframes float {
-    0%,100% { transform: translateY(0); }
-    50%      { transform: translateY(-14px); }
-  }
-  .welcome-state h3 {
-    font-family: 'Baloo 2', cursive;
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--ink);
-  }
-  .welcome-state p {
-    font-size: 0.97rem;
-    color: #6B7280;
-    max-width: 280px;
-    line-height: 1.6;
-  }
-  .welcome-dots {
-    display: flex;
-    gap: 8px;
-    margin-top: 4px;
-  }
-  .welcome-dots span {
-    width: 10px; height: 10px;
-    border-radius: 50%;
-    animation: bounce 1.2s ease infinite;
-  }
-  .welcome-dots span:nth-child(1) { background: var(--plum-light); animation-delay: 0s; }
-  .welcome-dots span:nth-child(2) { background: var(--sky); animation-delay: 0.15s; }
-  .welcome-dots span:nth-child(3) { background: var(--sun); animation-delay: 0.3s; }
-  @keyframes bounce {
-    0%,100% { transform: translateY(0); }
-    50%      { transform: translateY(-8px); }
-  }
-
-  /* ── Loading state ── */
-  .loading-state {
-    flex: 1;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 20px;
-    text-align: center;
-  }
-  .loading-state.visible { display: flex; }
-  .loader-ring {
-    width: 72px; height: 72px;
-    border-radius: 50%;
-    border: 5px solid var(--plum-pale);
-    border-top-color: var(--plum);
-    animation: spin 0.9s linear infinite;
-  }
-  .loading-state p {
-    font-family: 'Baloo 2', cursive;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: var(--plum-light);
-  }
-  .loading-msg { animation: fadeToggle 2.5s ease infinite; }
-  @keyframes fadeToggle {
-    0%,45%   { opacity: 1; }
-    50%,95%  { opacity: 0; }
-    100%     { opacity: 1; }
-  }
-
-  /* ── Story text ── */
-  .story-content {
-    display: none;
-    flex-direction: column;
-    gap: 0;
-    flex: 1;
-  }
-  .story-content.visible { display: flex; }
-
-  .story-title {
-    font-family: 'Baloo 2', cursive;
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: var(--plum);
-    margin-bottom: 20px;
-    line-height: 1.3;
-  }
-
-  .story-paragraph {
-    font-size: 1.02rem;
-    line-height: 1.85;
-    color: #374151;
-    margin-bottom: 18px;
-    animation: paragraphIn 0.5s ease both;
-  }
-  .story-paragraph:nth-child(2) { animation-delay: 0.1s; }
-  .story-paragraph:nth-child(3) { animation-delay: 0.22s; }
-  .story-paragraph:nth-child(4) { animation-delay: 0.34s; }
-  @keyframes paragraphIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* drop cap */
-  .story-paragraph:first-of-type::first-letter {
-    font-family: 'Baloo 2', cursive;
-    font-size: 3.2rem;
-    font-weight: 800;
-    color: var(--plum);
-    float: left;
-    line-height: 0.8;
-    margin: 6px 8px 0 0;
-  }
-
-  .story-footer {
-    display: none;
-    margin-top: 20px;
-    padding-top: 18px;
-    border-top: 2px dashed #EDE9FE;
-    align-items: center;
-    gap: 10px;
-  }
-  .story-footer.visible { display: flex; }
-  .edu-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    background: linear-gradient(135deg, #D1FAE5, #A7F3D0);
-    color: #065F46;
-    font-size: 0.78rem;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 5px 12px;
-    border-radius: 999px;
-  }
-  .edu-tag::before { content: '🎓'; font-size: 0.9rem; }
-
-  .btn-new {
-    margin-left: auto;
-    padding: 9px 18px;
-    border-radius: 12px;
-    border: 2px solid var(--plum-light);
-    background: var(--plum-pale);
-    color: var(--plum);
-    font-family: 'Baloo 2', cursive;
-    font-size: 0.88rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.18s;
-  }
-  .btn-new:hover { background: var(--plum); color: #fff; border-color: var(--plum); }
-
-  /* ── Animations ── */
-  @keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-20px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-  @keyframes fadeUp {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ── Footer strip ── */
-  .footer-strip {
-    text-align: center;
-    padding-top: 40px;
-    font-size: 0.82rem;
-    color: #9CA3AF;
-    animation: fadeUp 0.7s 0.4s ease both;
-  }
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StorySpark - Personalized Bedtime Stories</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: #f7f5ff;
+            color: #4a4a4a;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(100, 80, 200, 0.1);
+        }
+        h2 {
+            color: #635bff;
+            text-align: center;
+            margin-top: 0;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #7a7a7a;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: #635bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-main {
+            background-color: #635bff;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 91, 255, 0.3);
+        }
+        .btn-main:hover {
+            background-color: #4b43d3;
+            transform: translateY(-1px);
+        }
+        .btn-stripe {
+            background-color: #635bff;
+            color: white;
+            padding: 14px 28px;
+            text-decoration: none;
+            display: block;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(99, 91, 255, 0.3);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        .btn-stripe:hover {
+            background-color: #4b43d3;
+        }
+        .close-btn {
+            background-color: #f0f0f0;
+            color: #666;
+            margin-top: 10px;
+        }
+        .close-btn:hover {
+            background-color: #e0e0e0;
+        }
+        #storyDisplay {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fdfcff;
+            border: 2px dashed #d6d1f5;
+            border-radius: 12px;
+            min-height: 80px;
+            line-height: 1.6;
+        }
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 99999; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.6); 
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background-color: white;
+            padding: 35px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 420px;
+            width: 90%;
+            box-sizing: border-box;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 22px;
+        }
+        .modal-content p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        a {
+            text-decoration: none;
+        }
+    </style>
 </head>
 <body>
 
-<!-- Twinkling stars -->
-<div class="stars" id="starsContainer"></div>
-
-<div class="wrapper">
-
-  <header>
-    <div class="logo-badge"><span class="dot"></span>StorySpark</div>
-    <h1>Personalized Bedtime<br>Stories ✨</h1>
-    <p class="tagline">Magical, educational stories crafted just for your little one</p>
-  </header>
-
-  <div class="main-grid">
-
-    <!-- ── FORM CARD ── -->
-    <div class="card form-card">
-      <div class="card-title"><span class="icon">🧒</span> About Your Child</div>
-
-      <div class="field">
-        <label>Child's Name</label>
-        <input type="text" id="childName" placeholder="e.g. Lily, Max…" maxlength="30">
-      </div>
-
-      <div class="field">
-        <label>Age</label>
-        <div class="age-group" id="ageGroup">
-          <button class="age-btn" data-age="3">3</button>
-          <button class="age-btn" data-age="4">4</button>
-          <button class="age-btn" data-age="5">5</button>
-          <button class="age-btn" data-age="6">6</button>
-          <button class="age-btn" data-age="7">7</button>
-          <button class="age-btn" data-age="8">8</button>
-          <button class="age-btn" data-age="9">9</button>
-          <button class="age-btn" data-age="10">10</button>
-        </div>
-      </div>
-
-      <div class="field">
-        <label>Current Obsession</label>
-        <div class="chips" id="obsessionChips">
-          <span class="chip" data-val="space & rockets">🚀 Space</span>
-          <span class="chip" data-val="dinosaurs">🦕 Dinosaurs</span>
-          <span class="chip" data-val="soccer">⚽ Soccer</span>
-          <span class="chip" data-val="ocean & sea creatures">🐠 Ocean</span>
-          <span class="chip" data-val="dragons & magic">🐉 Dragons</span>
-          <span class="chip" data-val="robots & technology">🤖 Robots</span>
-          <span class="chip" data-val="animals & nature">🦋 Nature</span>
-          <span class="chip" data-val="princesses & kingdoms">👑 Kingdoms</span>
-        </div>
-        <input type="text" id="obsessionCustom" placeholder="Or type your own…" maxlength="40">
-      </div>
-
-      <button class="btn-generate" id="generateBtn" onclick="generateStory()">
-        <span class="sparkle">✦</span> Generate My Story <span class="sparkle">✦</span>
-      </button>
+<div class="container">
+    <h2>StorySpark ✨</h2>
+    <p class="subtitle">Generate up to 2 free personalized bedtime stories!</p>
+    
+    <div class="form-group">
+        <label for="childName">Child's Name:</label>
+        <input type="text" id="childName" placeholder="e.g. Leo">
+    </div>
+    
+    <div class="form-group">
+        <label for="childAge">Age:</label>
+        <input type="number" id="childAge" placeholder="e.g. 6">
+    </div>
+    
+    <div class="form-group">
+        <label for="childTopic">Favorite Topic:</label>
+        <input type="text" id="childTopic" placeholder="e.g. dinosaurs, space, hockey">
     </div>
 
-    <!-- ── STORY CARD ── -->
-    <div class="card story-card">
-      <div class="story-header">
-        <span class="icon">📖</span>
-        <h2>Storybook</h2>
-        <span class="story-badge">Powered by AI</span>
-      </div>
+    <button id="generateBtn" class="btn-main">Generate Story 🚀</button>
+    
+    <div id="storyDisplay">Your child's storybook adventure will appear here...</div>
+</div>
 
-      <!-- Welcome -->
-      <div class="welcome-state" id="welcomeState">
-        <div class="welcome-moon">🌙</div>
-        <h3>Your story awaits…</h3>
-        <p>Fill in your child's details and hit <strong>Generate My Story</strong> to create a personalized bedtime adventure!</p>
-        <div class="welcome-dots">
-          <span></span><span></span><span></span>
-        </div>
-      </div>
-
-      <!-- Loading -->
-      <div class="loading-state" id="loadingState">
-        <div class="loader-ring"></div>
-        <p class="loading-msg" id="loadingMsg">Sprinkling story dust… ✨</p>
-      </div>
-
-      <!-- Story -->
-      <div class="story-content" id="storyContent">
-        <div class="story-title" id="storyTitle"></div>
-        <p class="story-paragraph" id="para1"></p>
-        <p class="story-paragraph" id="para2"></p>
-        <p class="story-paragraph" id="para3"></p>
-      </div>
-
-      <div class="story-footer" id="storyFooter">
-        <span class="edu-tag">Educational</span>
-        <button class="btn-new" onclick="resetStory()">✦ New Story</button>
-      </div>
+<div id="subscriptionModal" class="modal">
+    <div class="modal-content">
+        <h3>Unlock Your Child's Imagination ✨</h3>
+        <p>You've used your free credits! Upgrade to StorySpark Unlimited for just $15/month. Get instant access to unlimited personalized, age-appropriate educational bedtime stories built entirely around your child's favorite topics. No ads, cancel anytime.</p>
+        
+        <a href="https://stripe.com" target="_blank" rel="noopener noreferrer">
+            <button class="btn-stripe">Subscribe Now 💳</button>
+        </a>
+        
+        <button id="closeModalBtn" class="close-btn">Keep Reading Free Stories</button>
     </div>
-
-  </div>
-
-  <div class="footer-strip">
-    StorySpark &nbsp;·&nbsp; Making bedtime magical, one story at a time 🌟
-  </div>
 </div>
 
 <script>
-/* ── Twinkling stars ── */
-(function() {
-  const container = document.getElementById('starsContainer');
-  for (let i = 0; i < 40; i++) {
-    const s = document.createElement('div');
-    s.className = 'star';
-    const size = Math.random() * 5 + 2;
-    s.style.cssText = `
-      width:${size}px;height:${size}px;
-      left:${Math.random()*100}%;top:${Math.random()*100}%;
-      --dur:${Math.random()*4+2}s;
-      --delay:${Math.random()*5}s;
-    `;
-    container.appendChild(s);
-  }
-})();
+    let storyCounter = 0;
 
-/* ── Age selector ── */
-let selectedAge = null;
-document.getElementById('ageGroup').addEventListener('click', e => {
-  if (!e.target.classList.contains('age-btn')) return;
-  document.querySelectorAll('.age-btn').forEach(b => b.classList.remove('active'));
-  e.target.classList.add('active');
-  selectedAge = e.target.dataset.age;
-});
+    const generateBtn = document.getElementById('generateBtn');
+    const storyDisplay = document.getElementById('storyDisplay');
+    const subscriptionModal = document.getElementById('subscriptionModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    
+    const inputName = document.getElementById('childName');
+    const inputAge = document.getElementById('childAge');
+    const inputTopic = document.getElementById('childTopic');
 
-/* ── Obsession chips ── */
-let selectedObsession = null;
-document.getElementById('obsessionChips').addEventListener('click', e => {
-  const chip = e.target.closest('.chip');
-  if (!chip) return;
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  chip.classList.add('active');
-  selectedObsession = chip.dataset.val;
-  document.getElementById('obsessionCustom').value = '';
-});
-document.getElementById('obsessionCustom').addEventListener('input', () => {
-  document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
-  selectedObsession = null;
-});
+    generateBtn.addEventListener('click', () => {
+        if (!inputName.value || !inputAge.value || !inputTopic.value) {
+            alert("Please fill out your child's details to build their story!");
+            return;
+        }
 
-/* ── Story generator ── */
-const loadingMessages = [
-  'Sprinkling story dust… ✨',
-  'Waking up the characters…',
-  'Painting magical worlds…',
-  'Almost ready for bedtime…',
-];
-let msgIdx = 0;
-let msgTimer = null;
+        storyCounter++;
 
-function rotateMsgs() {
-  const el = document.getElementById('loadingMsg');
-  msgIdx = (msgIdx + 1) % loadingMessages.length;
-  el.textContent = loadingMessages[msgIdx];
-}
+        // If they click a 3rd time, instantly force the payment modal open
+        if (storyCounter >= 3) {
+            subscriptionModal.style.setProperty('display', 'flex', 'important');
+            return;
+        }
 
-function generateStory() {
-  const name     = document.getElementById('childName').value.trim();
-  const age      = selectedAge;
-  const custom   = document.getElementById('obsessionCustom').value.trim();
-  const obsession = selectedObsession || custom;
+        generateDynamicStory();
+    });
 
-  if (!name)      { shake('childName');       return alert('Please enter your child\'s name!'); }
-  if (!age)       { shake('ageGroup');         return alert('Please select an age!'); }
-  if (!obsession) { shake('obsessionCustom'); return alert('Please pick or type an obsession!'); }
+    function generateDynamicStory() {
+        const name = inputName.value;
+        const age = inputAge.value;
+        const topic = inputTopic.value;
 
-  // show loading
-  document.getElementById('welcomeState').style.display  = 'none';
-  document.getElementById('storyContent').classList.remove('visible');
-  document.getElementById('storyFooter').classList.remove('visible');
-  document.getElementById('loadingState').classList.add('visible');
-  msgIdx = 0;
-  document.getElementById('loadingMsg').textContent = loadingMessages[0];
-  msgTimer = setInterval(rotateMsgs, 1800);
+        // Cleaned up syntax errors here using correct backticks (`)
+        if (storyCounter === 1) {
+            storyDisplay.innerHTML = `<strong>Story #1: The Big Adventure</strong><br><br>Once upon a time, a bright ${age}-year-old explorer named <strong>${name}</strong> discovered a magical portal hidden right behind the bedroom door! Taking a deep breath, ${name} stepped through and entered a world filled completely with giant, friendly <strong>${topic}</strong>. The sun was shining, and a little guide ran up to say welcome on this magnificent journey!`;
+        } else if (storyCounter === 2) {
+            storyDisplay.innerHTML = `<strong>Story #2: The Hidden Map</strong><br><br>On the second morning of the big journey, <strong>${name}</strong> found an ancient, rolled-up map inside a hollow tree. Looking closely at the symbols, the ${age}-year-old realized the map pointed straight toward a legendary castle made completely of <strong>${topic}</strong>! Together with a new group of friends, ${name} set off down the path, solving puzzles and learning along the way.`;
+        }
+    }
 
-  const btn = document.getElementById('generateBtn');
-  btn.classList.add('loading');
-  btn.disabled = true;
+    closeModalBtn.addEventListener('click', () => {
+        subscriptionModal.style.setProperty('display', 'none', 'important');
+    });
 
-  // simulate AI generation delay
-  const delay = 2200 + Math.random() * 900;
-  setTimeout(() => {
-    clearInterval(msgTimer);
-    const story = buildStory(name, parseInt(age), obsession);
-    showStory(story);
-    btn.classList.remove('loading');
-    btn.disabled = false;
-  }, delay);
-}
-
-function shake(id) {
-  const el = document.getElementById(id);
-  el.style.animation = 'none';
-  setTimeout(() => { el.style.animation = 'shakeEl 0.4s ease'; }, 10);
-}
-document.head.insertAdjacentHTML('beforeend',
-  '<style>@keyframes shakeEl{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}</style>'
-);
-
-function showStory(story) {
-  document.getElementById('loadingState').classList.remove('visible');
-  document.getElementById('storyTitle').textContent  = story.title;
-  document.getElementById('para1').textContent = story.p1;
-  document.getElementById('para2').textContent = story.p2;
-  document.getElementById('para3').textContent = story.p3;
-  document.getElementById('storyContent').classList.add('visible');
-  document.getElementById('storyFooter').classList.add('visible');
-}
-
-function resetStory() {
-  document.getElementById('storyContent').classList.remove('visible');
-  document.getElementById('storyFooter').classList.remove('visible');
-  document.getElementById('welcomeState').style.display = '';
-}
-
-/* ── Story engine ── */
-function buildStory(name, age, obsession) {
-  const pronoun  = ['he','she','they'][Math.floor(Math.random()*2)]; // he or she
-  const hisHer   = pronoun === 'he' ? 'his' : pronoun === 'she' ? 'her' : 'their';
-  const himHer   = pronoun === 'he' ? 'him' : pronoun === 'she' ? 'her' : 'them';
-  const vocab    = ageVocab(age);
-
-  return storyTemplates(name, age, obsession, pronoun, hisHer, himHer, vocab);
-}
-
-function ageVocab(age) {
-  if (age <= 4) return { adj: 'very big', adv: 'quickly', wonder: 'wow', lesson: 'sharing is caring' };
-  if (age <= 6) return { adj: 'enormous',  adv: 'bravely', wonder: 'amazing', lesson: 'trying your best always helps' };
-  if (age <= 8) return { adj: 'spectacular', adv: 'cleverly', wonder: 'extraordinary', lesson: 'curiosity and kindness together can solve any problem' };
-  return             { adj: 'magnificent', adv: 'ingeniously', wonder: 'phenomenal', lesson: 'knowledge is your greatest superpower — share it generously' };
-}
-
-function storyTemplates(name, age, topic, pro, his, him, v) {
-  // pick one of several story blueprints based on topic keywords
-  const t = topic.toLowerCase();
-
-  if (t.includes('space') || t.includes('rocket') || t.includes('planet') || t.includes('star')) {
-    return {
-      title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Space Adventure`,
-      p1: `One quiet evening, ${name} was gazing out the bedroom window when a tiny, glowing spacecraft landed softly in the backyard. ${pro.charAt(0).toUpperCase()+pro.slice(1)} crept outside and found a friendly robot astronaut who explained that a ${v.adj} star called Luminos had gone dark, leaving three alien planets without any light. "${v.wonder}!" whispered ${name}. "I want to help!" The robot smiled and handed ${him} a shimmering silver helmet that translated every language in the galaxy.`,
-      p2: `${name} and the robot zoomed ${v.adv} past the Moon and through the asteroid belt, which ${name} learned is made of billions of rocky leftovers from when the solar system first formed — over four-and-a-half billion years ago! When they reached Luminos, ${name} discovered the star had run out of hydrogen fuel. Using a special cosmic canister they found drifting nearby, ${name} ${v.adv} poured fresh hydrogen into the star's glowing core, just like refueling a car but a trillion times more sparkly.`,
-      p3: `Luminos burst back to life in a rainbow of golden light that warmed every planet nearby. The three alien worlds cheered in three hundred different languages, and ${name}'s helmet translated every single "thank you." On the flight home, the robot reminded ${name} that real stars are powered by a process called nuclear fusion — which means they are basically the universe's most powerful engines. ${name} drifted off to sleep dreaming of the stars, knowing that ${v.lesson}.`,
-    };
-  }
-
-  if (t.includes('dinosaur')) {
-    return {
-      title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Dino Discovery`,
-      p1: `${name} was digging in the garden with an old spoon when the ground rumbled and a trapdoor appeared right between the rose bushes. Down below was a ${v.adj} valley lit by a golden glow, and stomping through the ferns was a friendly Triceratops as big as a school bus. "Hello, ${name}!" the dinosaur said in a deep, cheerful voice. "I am Trix, and I have been waiting for someone ${v.adj.includes('big') ? 'small' : 'brave'} enough to help me!"`,
-      p2: `Trix explained that a mudslide had buried the valley's only water spring, leaving all the dinosaurs — from tiny Compsognathus to towering Brachiosaurus — thirsty and worried. ${name} remembered reading that Brachiosaurus ate up to 400 kilograms of leaves every day and needed a lot of water to stay healthy. Working ${v.adv}, ${name} designed a channel out of hollow bamboo stalks that redirected rain water from the hilltops, turning a small puddle into a splashing, babbling stream.`,
-      p3: `Every dinosaur gathered at the new stream, drinking deeply and splashing ${his} favourite neighbour. Trix lowered ${his} enormous horned head so ${name} could scratch behind ${his} ear — which turned out to be ${name}'s favourite thing in the whole world. As the trapdoor carried ${name} gently back home, ${name} thought about how even creatures that lived 66 million years ago needed clean water, just like we do today. ${name} fell asleep smiling, remembering that ${v.lesson}.`,
-    };
-  }
-
-  if (t.includes('ocean') || t.includes('sea') || t.includes('fish') || t.includes('whale')) {
-    return {
-      title: `${name}'s ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Ocean Quest`,
-      p1: `${name} found a glowing shell on the beach at sunset. The moment ${pro} pressed it to ${his} ear, a friendly dolphin named Pearl appeared in the shallow water, nodding ${his} head with an excited squeak. "The coral reef is turning white and the fish families are frightened!" Pearl said. "Will you come?" Without a second thought, ${name} touched the shell and — whoosh — could suddenly breathe underwater, zipping alongside Pearl through warm, turquoise waves.`,
-      p2: `Deep below, ${name} saw the problem ${v.adv}: the reef was bleaching because the seawater had grown too warm. ${name} had learnt in school that coral reefs cover less than one percent of the ocean floor but are home to more than twenty-five percent of all marine species — that is millions of creatures who needed help right now. ${name} and Pearl organised the ocean's strongest current-swimmers — a team of speedy tuna — to fan cooler water from the deep ocean up to the reef, giving the coral a chance to recover.`,
-      p3: `Within moments, tiny splashes of colour crept back across the coral like a painting coming to life. Clownfish, sea turtles and even a shy octopus waved their thanks as ${name} and Pearl looped back toward shore. Pearl nudged ${name} affectionately with ${his} smooth nose. "You remembered your science lessons and used them to help," the dolphin said proudly. Tucked into bed that night, sandy toes and all, ${name} closed ${his} eyes and remembered that ${v.lesson}.`,
-    };
-  }
-
-  if (t.includes('soccer') || t.includes('football')) {
-    return {
-      title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Championship`,
-      p1: `It was the biggest match of the season, and ${name}'s team — the Shooting Stars — were one goal behind with five minutes left. But just before the whistle blew, a tiny fairy no bigger than a thumb landed on ${name}'s boot. "I am Coach Glimmer," she announced with a sparkle. "I coach every player who tries their very hardest regardless of the score." She whispered one simple idea into ${name}'s ear, and ${name}'s eyes went wide.`,
-      p2: `Coach Glimmer had reminded ${name} that in physics, a curved kick — called a banana shot — happens when spin makes the air pressure on one side of the ball lower than the other, creating a force that bends the path. ${name} set up ${v.adv}, planted ${his} foot just to the right of centre, and struck the ball with the outer edge. It curved ${v.adj}ly around the wall of defenders and sailed into the top corner. The crowd erupted! But the score was now level — not a win.`,
-      p3: `In the final seconds, ${name} passed instead of shooting, finding a teammate who was perfectly placed. The teammate scored, and the Shooting Stars won. After the match, Coach Glimmer sat on ${name}'s knee and said: "The greatest players know that a team goal is always worth more than a solo one." ${name} held up the little trophy with ${his} teammates, all of them laughing and cheering together. Drifting off to sleep that night, ${name} smiled, knowing that ${v.lesson}.`,
-    };
-  }
-
-  if (t.includes('robot') || t.includes('tech') || t.includes('computer')) {
-    return {
-      title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Robot Rescue`,
-      p1: `${name} woke to a strange buzzing sound and found a small, dented robot sitting on the windowsill, its light-up eyes blinking a worried amber. "My name is Byte," the robot said in a tinny voice, "and I have lost my home — the Clockwork City — because someone switched off the main power grid." ${name} grabbed ${his} toolkit (a ruler, some copper wire, and a magnifying glass) and told Byte: "Let's fix it together."`,
-      p2: `Byte led ${name} ${v.adv} through a city of whirring gears and glowing screens. ${name} discovered that the power grid had short-circuited because someone had connected too many machines to a single wire. ${name} remembered learning that electricity needs a circuit — a complete loop — and that splitting the load across several circuits prevents overheating. Working ${v.adv} with Byte's tiny metal hands and ${name}'s quick thinking, they rewired the grid in twenty minutes flat.`,
-      p3: `The Clockwork City hummed back to life: streetlights glowed, fountains bubbled, and hundreds of little robots danced in the squares. Byte's eyes turned a cheerful, grateful green. "You knew how to think through the problem step by step," Byte said, "just like a computer runs code." ${name} patted Byte on ${his} shiny head before slipping back through the window and into bed. Dreams of circuits and glowing cities filled ${name}'s sleep, and ${name} knew that ${v.lesson}.`,
-    };
-  }
-
-  if (t.includes('dragon') || t.includes('magic') || t.includes('kingdom')) {
-    return {
-      title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Dragon's Riddle`,
-      p1: `High in the Misty Mountains lived a young dragon called Ember, whose fire had gone out because ${pro} had never learnt how to be kind. Without a warm flame, the valley below was cold, and the villagers were shivering. A wise owl told them that only a child with a brave and generous heart could relight Ember's fire. When ${name} heard the news, ${pro} packed a small bag — a blanket, some sandwiches, and ${his} favourite book — and set off up the mountain.`,
-      p2: `${name} found Ember huddled sadly in a cave, scales dull and grey. Instead of running away, ${name} sat beside the dragon, shared ${his} sandwiches, and read aloud from the book. The story was about the water cycle — how water evaporates into clouds, rains back down, and flows to the sea, only to rise again — meaning nothing is ever truly lost; it just changes form. Ember listened with wide golden eyes and felt, for the first time, the warmth of someone simply being kind without wanting anything in return.`,
-      p3: `A tiny spark glowed in Ember's chest, then a flicker, then a ${v.adj} roar of golden flame that lit up the whole mountain. The valley turned warm and golden below, and the villagers cheered. Ember lowered ${his} enormous head and offered ${name} a single shimmering scale as a gift — a piece of dragon magic that would always glow when ${name} was being truly kind. Flying gently home on Ember's back, ${name} watched the stars and understood that ${v.lesson}.`,
-    };
-  }
-
-  if (t.includes('animal') || t.includes('nature') || t.includes('forest')) {
-    return {
-      title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Forest Mystery`,
-      p1: `${name} was walking through the old forest behind the house when every bird in the trees suddenly went silent. A small red fox appeared from behind a mossy log and bowed politely. "We need your help," the fox said. "The Great Oak — who is over three hundred years old and home to forty-seven animal families — is sick. Only someone who understands the forest can save it." ${name} took a deep breath and followed the fox deeper into the trees.`,
-      p2: `The Great Oak's bark was pale and crumbly, and ${name} noticed the soil around it was hard as concrete — no rain had soaked in for weeks. ${name} remembered learning that trees drink water through millions of tiny root hairs and send it all the way up to their leaves in a process called transpiration. The ground was compacted from too many heavy footsteps. Working ${v.adv}, ${name} used a stick to carefully aerate the soil in a wide ring around the trunk, and the forest animals each brought a cupful of water from the nearby stream.`,
-      p3: `By moonrise, the Great Oak's leaves had lifted and a soft green glow returned to its ancient bark. The forty-seven families — squirrels, owls, beetles, and more — chattered and chirped their thanks. The fox pressed a warm nose to ${name}'s hand. "You listened to what the tree needed instead of guessing," ${pro} said. "That is true kindness." ${name} walked home under a canopy of stars, leaves crunching softly underfoot, thinking that ${v.lesson}.`,
-    };
-  }
-
-  if (t.includes('princess') || t.includes('prince') || t.includes('kingdom') || t.includes('castle')) {
-    return {
-      title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} Kingdom's Secret`,
-      p1: `In a kingdom where it had not rained in one hundred days, the royal gardens had gone brown and the river had slowed to a whisper. The queen posted a royal notice: "Whoever can bring the rain back will be welcomed as a friend of the kingdom forever." ${name} read the notice and thought carefully — not about magic, but about clouds. ${name} had read that clouds form when warm, moist air rises and cools; all the kingdom needed was a way to lift that warm air.`,
-      p2: `${name} asked the royal blacksmiths to help build ${v.adj} mirrors on the hilltops, angled ${v.adv} to reflect sunlight down to the dry lake beds, warming the air above them. As the warm air rose, it carried tiny water droplets high into the sky, where they cooled and clustered into fluffy clouds — first small ones, then bigger ones, until the whole horizon was a beautiful, rumbling grey. The queen watched from the castle tower with sparkling eyes.`,
-      p3: `Rain fell on the kingdom in great, joyful curtains. Children danced in puddles, flowers opened their petals, and the river giggled over its stones once more. The queen welcomed ${name} not just as a friend but as the kingdom's first Royal Scientist — a role that had never existed before. Riding home through the rain with a golden medal around ${his} neck, ${name} thought about how the best kind of magic is the kind you understand. And ${name} knew, deep down, that ${v.lesson}.`,
-    };
-  }
-
-  // Generic fallback
-  return {
-    title: `${name} and the ${v.adj.charAt(0).toUpperCase()+v.adj.slice(1)} ${topic.charAt(0).toUpperCase()+topic.slice(1)} Adventure`,
-    p1: `${name} never expected that an ordinary Tuesday would turn into the most ${v.wonder} day of ${his} life. It started when a glowing map appeared under ${his} pillow, its edges shimmering with swirling colours. The map pointed straight to the heart of ${topic}-land — a place only the most curious children ever discovered. Without hesitating, ${name} folded the map, tucked it into a pocket, and stepped out into a world that sparkled with possibility.`,
-    p2: `In ${topic}-land, ${name} discovered that every creature and every landmark had a lesson tucked inside it, like a gift inside a gift. ${name} explored ${v.adv}, asking questions and listening carefully, learning that the world rewards those who pay attention. Along the way, ${name} helped three different creatures solve three different problems — each one a little harder than the last — and each time, the solution came from something ${name} had learnt, read, or wondered about before.`,
-    p3: `As the golden light of home tugged gently at ${name}'s sleeve, ${name} turned for one last look at ${topic}-land and waved goodbye to every friend made along the way. They all waved back with three cheers that echoed across the hills. Climbing back into bed, warm and happy and full of stories, ${name} pulled up the blanket and thought quietly that ${v.lesson}. The glowing map curled up like a sleeping cat on the windowsill, ready for the next adventure.`,
-  };
-}
+    window.addEventListener('click', (event) => {
+        if (event.target === subscriptionModal) {
+            subscriptionModal.style.setProperty('display', 'none', 'important');
+        }
+    });
 </script>
+
 </body>
 </html>
