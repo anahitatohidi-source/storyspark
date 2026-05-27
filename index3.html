@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Story Generator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f9;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-main {
+            background-color: #007BFF;
+            color: white;
+        }
+        .btn-main:hover {
+            background-color: #0056b3;
+        }
+        /* Stripe button styling */
+        .btn-generate {
+            background-color: #635bff;
+            color: white;
+            font-weight: bold;
+            padding: 12px 24px;
+            text-decoration: none;
+            display: inline-block;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+        .btn-generate:hover {
+            background-color: #7a73ff;
+        }
+        #storyDisplay {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e9ecef;
+            border-radius: 4px;
+            min-height: 50px;
+        }
+        /* Subscription Popup Styles */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.5); 
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            max-width: 400px;
+            width: 100%;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+        }
+        .close-btn {
+            margin-top: 15px;
+            background-color: #6c757d;
+            color: white;
+            display: block;
+            width: 100%;
+        }
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>AI Story Generator</h2>
+    <p>Generate up to 2 stories for free!</p>
+    <button id="generateBtn" class="btn-main">Generate Story</button>
+    <div id="storyDisplay">Your story will appear here...</div>
+</div>
+
+<div id="subscriptionModal" class="modal">
+    <div class="modal-content">
+        <h3>Premium Subscription Required 🔒</h3>
+        <p>You've reached your limit of 2 free stories. Subscribe now to unlock unlimited generations!</p>
+        
+        <a href="https://buy.stripe.com/test_6oUdR96Xch1L3Zs8kz14400" target="_blank" rel="noopener noreferrer">
+            <button class="btn-generate">
+                Subscribe Now ✨
+            </button>
+        </a>
+        
+        <button id="closeModalBtn" class="close-btn">Close</button>
+    </div>
+</div>
+
+<script>
+    // Initialize the story counter at 0
+    let storyCounter = 0;
+
+    // DOM Elements
+    const generateBtn = document.getElementById('generateBtn');
+    const storyDisplay = document.getElementById('storyDisplay');
+    const subscriptionModal = document.getElementById('subscriptionModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+
+    // Dummy stories for demonstration
+    const sampleStories = [
+        "Once upon a time in a digital world, a line of code came alive...",
+        "Deep in the enchanted forest, a small dragon learned how to breathe bubbles instead of fire."
+    ];
+
+    // Click event for the Generate Story button
+    generateBtn.addEventListener('click', () => {
+        // Increment the counter with every click
+        storyCounter++;
+
+        // STRICT CHECK: Trigger popup block on exactly the 3rd click (after 2 free)
+        if (storyCounter >= 3) {
+            showSubscriptionPopup();
+            // Cap the counter at 3 so subsequent clicks don't bypass the check
+            storyCounter = 3; 
+            return; // Exit early to prevent any story generation logic below
+        }
+
+        // Logic to generate and display the story (for clicks 1 and 2)
+        generateStory();
+    });
+
+    // Function to handle story generation
+    function generateStory() {
+        const storyIndex = (storyCounter - 1) % sampleStories.length;
+        storyDisplay.textContent = `[Story #${storyCounter}] ${sampleStories[storyIndex]}`;
+    }
+
+    // Function to display the subscription popup
+    function showSubscriptionPopup() {
+        subscriptionModal.style.display = 'flex';
+    }
+
+    // Close modal logic
+    closeModalBtn.addEventListener('click', () => {
+        subscriptionModal.style.display = 'none';
+    });
+
+    // Close modal if user clicks outside of the modal box
+    window.addEventListener('click', (event) => {
+        if (event.target === subscriptionModal) {
+            subscriptionModal.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>
