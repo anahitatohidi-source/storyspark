@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StorySpark - Personalized Bedtime Stories</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 40px 20px;
+            background-color: #f7f5ff;
+            color: #4a4a4a;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(100, 80, 200, 0.1);
+        }
+        h2 {
+            color: #635bff;
+            text-align: center;
+            margin-top: 0;
+        }
+        p.subtitle {
+            text-align: center;
+            color: #7a7a7a;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #555;
+        }
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.2s;
+        }
+        input:focus {
+            border-color: #635bff;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-main {
+            background-color: #635bff;
+            color: white;
+            box-shadow: 0 4px 12px rgba(99, 91, 255, 0.3);
+        }
+        .btn-main:hover {
+            background-color: #4b43d3;
+            transform: translateY(-1px);
+        }
+        .btn-stripe {
+            background-color: #635bff;
+            color: white;
+            padding: 14px 28px;
+            text-decoration: none;
+            display: block;
+            border-radius: 8px;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(99, 91, 255, 0.3);
+            margin-bottom: 12px;
+        }
+        .btn-stripe:hover {
+            background-color: #4b43d3;
+        }
+        .close-btn {
+            background-color: #f0f0f0;
+            color: #666;
+        }
+        .close-btn:hover {
+            background-color: #e0 e0 e0;
+        }
+        #storyDisplay {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fdfcff;
+            border: 2px dashed #d6d1f5;
+            border-radius: 12px;
+            min-height: 80px;
+            line-height: 1.6;
+        }
+        /* Subscription Popup Window (CRITICAL FIX ADDED HERE) */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 99999 !important; /* Forces popup to jump to the very front of the page */
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(0,0,0,0.6); 
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background-color: white;
+            padding: 35px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            max-width: 420px;
+            width: 90%;
+            box-sizing: border-box;
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 22px;
+        }
+        .modal-content p {
+            color: #666;
+            font-size: 15px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        a {
+            text-decoration: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>StorySpark ✨</h2>
+    <p class="subtitle">Generate up to 2 free personalized bedtime stories!</p>
+    
+    <div class="form-group">
+        <label for="childName">Child's Name:</label>
+        <input type="text" id="childName" placeholder="e.g. Leo">
+    </div>
+    
+    <div class="form-group">
+        <label for="childAge">Age:</label>
+        <input type="number" id="childAge" placeholder="e.g. 6">
+    </div>
+    
+    <div class="form-group">
+        <label for="childTopic">Favorite Topic:</label>
+        <input type="text" id="childTopic" placeholder="e.g. dinosaurs, space, hockey">
+    </div>
+
+    <button id="generateBtn" class="btn-main">Generate Story 🚀</button>
+    
+    <div id="storyDisplay">Your child's storybook adventure will appear here...</div>
+</div>
+
+<div id="subscriptionModal" class="modal">
+    <div class="modal-content">
+        <h3>Unlock Your Child's Imagination ✨</h3>
+        <p>You've used your free credits! Upgrade to StorySpark Unlimited for just $15/month. Get instant access to unlimited personalized, age-appropriate educational bedtime stories built entirely around your child's favorite topics. No ads, cancel anytime.</p>
+        
+        <!-- Replace the link below with your real Stripe live payment link when ready -->
+        <a href="https://buy.stripe.com/test_6oUdR96Xch1L3Zs8kz14400" target="_blank" rel="noopener noreferrer">
+            <button class="btn-stripe">Subscribe Now 💳</button>
+        </a>
+        
+        <button id="closeModalBtn" class="close-btn">Keep Reading Free Stories</button>
+    </div>
+</div>
+
+<script>
+    // Global counter tracks generations across clicks
+    let storyCounter = 0;
+
+    // DOM Target Elements
+    const generateBtn = document.getElementById('generateBtn');
+    const storyDisplay = document.getElementById('storyDisplay');
+    const subscriptionModal = document.getElementById('subscriptionModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    
+    const inputName = document.getElementById('childName');
+    const inputAge = document.getElementById('childAge');
+    const inputTopic = document.getElementById('childTopic');
+
+    // Click behavior engine
+    generateBtn.addEventListener('click', () => {
+        // Validation check to make sure text fields are filled
+        if (!inputName.value || !inputAge.value || !inputTopic.value) {
+            alert("Please fill out your child's details to build their story!");
+            return;
+        }
+
+        storyCounter++;
+
+        // LOCKING MECHANISM: Pop up blocks on exactly the 3rd click attempt
+        if (storyCounter >= 3) {
+            subscriptionModal.style.display = 'flex'; // Triggers the visual layout
+            storyCounter = 3; // Freeze counter position
+            return;
+        }
+
+        // Run story engine if counter is under the limit
+        generateDynamicStory();
+    });
+
+    // Formats and displays simulator stories
+    function generateDynamicStory() {
+        const name = inputName.value;
+        const age = inputAge.value;
+        const topic = inputTopic.value;
+
+        if (storyCounter === 1) {
+            storyDisplay.innerHTML = <strong>Story #1: The Big Adventure</strong><br><br>Once upon a time, a bright ${age}-year-old explorer named <strong>${name}</strong> discovered a magical portal hidden right behind the bedroom door! Taking a deep breath, ${name} stepped through and entered a world filled completely with giant, friendly <strong>${topic}</strong>. The sun was shining, and a little guide ran up to say welcome on this magnificent journey!;
+        } else if (storyCounter === 2) {
+            storyDisplay.innerHTML = <strong>Story #2: The Hidden Map</strong><br><br>On the second morning of the big journey, <strong>${name}</strong> found an ancient, rolled-up map inside a hollow tree. Looking closely at the symbols, the ${age}-year-old realized the map pointed straight toward a legendary castle made completely of <strong>${topic}</strong>! Together with a new group of friends, ${name} set off down the path, solving puzzles and learning along the way.;
+        }
+    }
+
+    // Modal close interaction
+    closeModalBtn.addEventListener('click', () => {
+        subscriptionModal.style.display = 'none';
+    });
+
+    // Outer backdrop box click backup close
+    window.addEventListener('click', (event) => {
+        if (event.target === subscriptionModal) {
+            subscriptionModal.style.display = 'none';
+        }
+    });
+</script>
+
+</body>
+</html>
