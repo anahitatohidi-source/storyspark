@@ -1,0 +1,50 @@
+let storyCounter = 0;
+
+    const generateBtn = document.getElementById('generateBtn');
+    const storyDisplay = document.getElementById('storyDisplay');
+    const subscriptionModal = document.getElementById('subscriptionModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    
+    const inputName = document.getElementById('childName');
+    const inputAge = document.getElementById('childAge');
+    const inputTopic = document.getElementById('childTopic');
+
+    generateBtn.addEventListener('click', () => {
+        if (!inputName.value || !inputAge.value || !inputTopic.value) {
+            alert("Please fill out your child's details to build their story!");
+            return;
+        }
+
+        storyCounter++;
+
+        if (storyCounter >= 3) {
+            subscriptionModal.style.display = 'flex';
+            storyCounter = 3;
+            return;
+        }
+
+        generateDynamicStory();
+    });
+
+    function generateDynamicStory() {
+        const name = inputName.value;
+        const age = inputAge.value;
+        const topic = inputTopic.value;
+
+        // FIXED: Wrapped the HTML strings inside backticks (`) so template literals work
+        if (storyCounter === 1) {
+            storyDisplay.innerHTML = `<strong>Story #1: The Big Adventure</strong><br><br>Once upon a time, a bright ${age}-year-old explorer named <strong>${name}</strong> discovered a magical portal hidden right behind the bedroom door! Taking a deep breath, ${name} stepped through and entered a world filled completely with giant, friendly <strong>${topic}</strong>. The sun was shining, and a little guide ran up to say welcome on this magnificent journey!;`;
+        } else if (storyCounter === 2) {
+            storyDisplay.innerHTML = `<strong>Story #2: The Hidden Map</strong><br><br>On the second morning of the big journey, <strong>${name}</strong> found an ancient, rolled-up map inside a hollow tree. Looking closely at the symbols, the ${age}-year-old realized the map pointed straight toward a legendary castle made completely of <strong>${topic}</strong>! Together with a new group of friends, ${name} set off down the path, solving puzzles and learning along the way.;`;
+        }
+    }
+
+    closeModalBtn.addEventListener('click', () => {
+        subscriptionModal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (event) => {
+        if (event.target === subscriptionModal) {
+            subscriptionModal.style.display = 'none';
+        }
+    });
